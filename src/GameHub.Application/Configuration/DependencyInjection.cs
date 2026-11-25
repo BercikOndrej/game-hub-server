@@ -7,6 +7,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IPlatformService, PlatformService>();
+        services.AddScoped<IGameService, GameService>();
         return services;
     }
 }

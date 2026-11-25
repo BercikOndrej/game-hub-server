@@ -17,6 +17,7 @@ public static class DependencyInjection
         );
 
         services.AddScoped<IPlatformRepository, PlatformRepository>();
+        services.AddScoped<IGameRepository, GameRepository>();
         return services;
     }
 }
