@@ -14,9 +14,9 @@ public class PlatformRepository : IPlatformRepository
         _db = db;
     }
 
-    public async Task<Platform?> GetPlatformAsync(int id) =>
-        await _db.Platforms.FirstOrDefaultAsync(p => p.Id == id);
+    public async Task<Platform?> GetPlatformAsync(int id, CancellationToken ct = default) =>
+        await _db.Platforms.FirstOrDefaultAsync(p => p.Id == id, ct);
 
-    public async Task<ICollection<Platform>> GetPlatformsAsync() =>
-        await _db.Platforms.ToListAsync();
+    public async Task<ICollection<Platform>> GetPlatformsAsync(CancellationToken ct = default) =>
+        await _db.Platforms.ToListAsync(ct);
 }

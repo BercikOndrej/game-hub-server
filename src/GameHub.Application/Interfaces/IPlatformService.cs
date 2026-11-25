@@ -4,7 +4,7 @@ namespace GameHub.Application.Interfaces;
 
 public interface IPlatformService
 {
-    public Task<Platform?> GetPlatformAsync(int id);
+    public Task<Platform?> GetPlatformAsync(int id, CancellationToken ct = default);
 
-    public Task<ICollection<Platform>> GetPlatformsAsync();
+    public Task<ICollection<Platform>> GetPlatformsAsync(CancellationToken ct = default);
 }

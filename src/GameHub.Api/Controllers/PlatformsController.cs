@@ -18,11 +18,21 @@ namespace GameHub.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ICollection<Platform>>> GetPlatformsAsync() =>
-            Ok(await _service.GetPlatformsAsync());
+        public async Task<ActionResult<ICollection<Platform>>> GetPlatformsAsync(
+            CancellationToken ct
+        ) => Ok(await _service.GetPlatformsAsync(ct));
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Platform>> GetPlatformAsync(int id) =>
-            Ok(await _service.GetPlatformAsync(id));
+        public async Task<ActionResult<Platform>> GetPlatformAsync(int id, CancellationToken ct)
+        {
+            var platform = await _service.GetPlatformAsync(id, ct);
+
+            if (platform is null)
+            {
+                _logger.LogWarning($"Platform with id {id} not found");
+                return NotFound($"Platform with id {id} not found");
+            }
+            return Ok(platform);
+        }
     }
 }

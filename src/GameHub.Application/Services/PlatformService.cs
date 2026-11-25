@@ -1,7 +1,6 @@
 using GameHub.Application.Interfaces;
 using GameHub.Domain.Entities;
 using GameHub.Domain.Repositories;
-using Microsoft.VisualBasic;
 
 namespace GameHub.Application.Services;
 
@@ -14,8 +13,9 @@ public class PlatformService : IPlatformService
         _repository = repository;
     }
 
-    public async Task<Platform?> GetPlatformAsync(int id) => await _repository.GetPlatformAsync(id);
+    public async Task<Platform?> GetPlatformAsync(int id, CancellationToken ct = default) =>
+        await _repository.GetPlatformAsync(id, ct);
 
-    public async Task<ICollection<Platform>> GetPlatformsAsync() =>
-        await _repository.GetPlatformsAsync();
+    public async Task<ICollection<Platform>> GetPlatformsAsync(CancellationToken ct = default) =>
+        await _repository.GetPlatformsAsync(ct);
 }
