@@ -40,6 +40,8 @@ if (db.Games.Any())
     return 0;
 }
 
+Console.WriteLine("Importing data from RAWG public api...");
+
 var parentPlatformDtos = await GetItems<ParentPlatformDto>(PARENT_PLATFORMS_URL);
 var genres = await GetItems<Genre>(GENRES_URL);
 var gameDtos = await GetItems<GameDto>(GAMES_URL);
@@ -126,6 +128,8 @@ await db.Platforms.AddRangeAsync(platformsRest);
 await db.Genres.AddRangeAsync(genresRest);
 await db.SaveChangesAsync();
 
+Console.WriteLine("Import is done");
+
 return 0;
 
 // Functions
@@ -134,10 +138,10 @@ async Task<List<T>> GetItems<T>(string url)
 {
     List<T> items = [];
     int page = 1;
-    string paramUrl = url + $"?key={apiKey}&page_size={PAGE_SIZE}&page={page}";
 
     while (items.Count() < TARGET_GAMES_COUNT)
     {
+        string paramUrl = url + $"?key={apiKey}&page_size={PAGE_SIZE}&page={page}";
         try
         {
             var response = await client.GetFromJsonAsync<ApiResponse<T>>(paramUrl, jsonOptions);
