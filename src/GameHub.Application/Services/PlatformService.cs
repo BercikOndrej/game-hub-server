@@ -13,9 +13,9 @@ public class PlatformService : IPlatformService
         _repository = repository;
     }
 
-    public async Task<Platform?> GetPlatformAsync(int id, CancellationToken ct = default) =>
+    public async Task<Platform?> GetPlatformAsync(int id, CancellationToken ct) =>
         await _repository.GetPlatformAsync(id, ct);
 
-    public async Task<ICollection<Platform>> GetPlatformsAsync(CancellationToken ct = default) =>
+    public async Task<ICollection<Platform>> GetPlatformsAsync(CancellationToken ct) =>
         await _repository.GetPlatformsAsync(ct);
 }

@@ -19,11 +19,14 @@ namespace GameHub.Api.Controllers
 
         [HttpGet]
         public async Task<ActionResult<ICollection<Platform>>> GetPlatformsAsync(
-            CancellationToken ct
+            CancellationToken ct = default
         ) => Ok(await _service.GetPlatformsAsync(ct));
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Platform>> GetPlatformAsync(int id, CancellationToken ct)
+        public async Task<ActionResult<Platform>> GetPlatformAsync(
+            int id,
+            CancellationToken ct = default
+        )
         {
             var platform = await _service.GetPlatformAsync(id, ct);
 
