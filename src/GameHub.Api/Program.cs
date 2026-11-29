@@ -1,3 +1,5 @@
+using GameHub.Infrastructure.Configuration;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // DI

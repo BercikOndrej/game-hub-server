@@ -9,6 +9,8 @@ public interface IGameService
 
     public Task<ICollection<Game>> GetAllGamesAsync(CancellationToken ct = default);
 
+    public Task<ICollection<Game>> GetAllGamesInTransactionAsync(CancellationToken ct = default);
+
     public Task<PagedResult<Game>> GetGamesPageAsync(
         int page,
         int pageSize,

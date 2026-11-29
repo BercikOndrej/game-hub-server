@@ -20,6 +20,10 @@ public class GameService : IGameService
     public async Task<ICollection<Game>> GetAllGamesAsync(CancellationToken ct = default) =>
         await _repo.GetAllGamesAsync(ct);
 
+    public async Task<ICollection<Game>> GetAllGamesInTransactionAsync(
+        CancellationToken ct = default
+    ) => await _repo.GetAllGamesInTransactionAsync(ct);
+
     public async Task<PagedResult<Game>> GetGamesPageAsync(
         int page,
         int pageSize,

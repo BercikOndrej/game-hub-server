@@ -11,8 +11,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace GameHub.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261031192412_Init")]
-    partial class Init
+    [Migration("20261129160716_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -27,109 +27,134 @@ namespace GameHub.Infrastructure.Migrations
             modelBuilder.Entity("GameGenre", b =>
                 {
                     b.Property<int>("GameId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("game_id");
 
                     b.Property<int>("GenresId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("genres_id");
 
-                    b.HasKey("GameId", "GenresId");
+                    b.HasKey("GameId", "GenresId")
+                        .HasName("pk_game_genre");
 
-                    b.HasIndex("GenresId");
+                    b.HasIndex("GenresId")
+                        .HasDatabaseName("ix_game_genre_genres_id");
 
-                    b.ToTable("GameGenre");
+                    b.ToTable("game_genre", (string)null);
                 });
 
             modelBuilder.Entity("GameHub.Domain.Entities.Game", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("BackgroundImage")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("background_image");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("name");
 
                     b.Property<float>("Rating")
-                        .HasColumnType("real");
+                        .HasColumnType("real")
+                        .HasColumnName("rating");
 
                     b.Property<string>("Released")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("released");
 
                     b.Property<string>("Slug")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("slug");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_games");
 
                     b.HasIndex("Id")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_games_id");
 
-                    b.ToTable("Games");
+                    b.ToTable("games", (string)null);
                 });
 
             modelBuilder.Entity("GameHub.Domain.Entities.Genre", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ImageBackground")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("image_background");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("name");
 
                     b.Property<string>("Slug")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("slug");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_genres");
 
-                    b.ToTable("Genres");
+                    b.ToTable("genres", (string)null);
                 });
 
             modelBuilder.Entity("GameHub.Domain.Entities.Platform", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("name");
 
                     b.Property<string>("Slug")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("slug");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_platforms");
 
-                    b.ToTable("Platforms");
+                    b.ToTable("platforms", (string)null);
                 });
 
             modelBuilder.Entity("GamePlatform", b =>
                 {
                     b.Property<int>("GameId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("game_id");
 
                     b.Property<int>("PlatformsId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("platforms_id");
 
-                    b.HasKey("GameId", "PlatformsId");
+                    b.HasKey("GameId", "PlatformsId")
+                        .HasName("pk_game_platform");
 
-                    b.HasIndex("PlatformsId");
+                    b.HasIndex("PlatformsId")
+                        .HasDatabaseName("ix_game_platform_platforms_id");
 
-                    b.ToTable("GamePlatform");
+                    b.ToTable("game_platform", (string)null);
                 });
 
             modelBuilder.Entity("GameGenre", b =>
@@ -138,13 +163,15 @@ namespace GameHub.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("GameId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_game_genre_games_game_id");
 
                     b.HasOne("GameHub.Domain.Entities.Genre", null)
                         .WithMany()
                         .HasForeignKey("GenresId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_game_genre_genres_genres_id");
                 });
 
             modelBuilder.Entity("GamePlatform", b =>
@@ -153,13 +180,15 @@ namespace GameHub.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("GameId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_game_platform_games_game_id");
 
                     b.HasOne("GameHub.Domain.Entities.Platform", null)
                         .WithMany()
                         .HasForeignKey("PlatformsId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_game_platform_platforms_platforms_id");
                 });
 #pragma warning restore 612, 618
         }

@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using GameHub.Domain.Entities;
 using GameHub.Importer.Dtos;
+using GameHub.Infrastructure.Configuration;
 using GameHub.Infrastructure.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

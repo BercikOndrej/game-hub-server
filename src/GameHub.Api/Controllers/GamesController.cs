@@ -19,10 +19,14 @@ namespace GameHub.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<Game>> GetAllGamesAsync(
-            int id,
+        public async Task<ActionResult<ICollection<Game>>> GetAllGamesAsync(
             CancellationToken ct = default
         ) => Ok(await _service.GetAllGamesAsync(ct));
+
+        [HttpGet("RawSql")]
+        public async Task<ActionResult<ICollection<Game>>> GetAllGamesInTransactionAsync(
+            CancellationToken ct = default
+        ) => Ok(await _service.GetAllGamesInTransactionAsync(ct));
 
         [HttpGet("{id}")]
         public async Task<ActionResult<Game>> GetGameAsync(int id, CancellationToken ct = default)
