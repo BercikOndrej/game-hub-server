@@ -1,9 +1,13 @@
 using GameHub.Domain.Entities;
+using GameHub.Domain.Records;
 
 namespace GameHub.Domain.Repositories;
 
 public interface IGameRepository
 {
-    public Task<Game?> GetGameAsync(int id, CancellationToken ct = default);
-    public Task<ICollection<Game>> GetGamesAsync(CancellationToken ct = default);
+    public Task<Game?> GetGameAsync(int id, CancellationToken ct);
+
+    public Task<ICollection<Game>> GetAllGamesAsync(CancellationToken ct);
+
+    public Task<PagedResult<Game>> GetGamesPageAsync(int page, int pageSize, CancellationToken ct);
 }

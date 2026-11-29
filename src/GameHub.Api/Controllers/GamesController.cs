@@ -1,5 +1,6 @@
 using GameHub.Application.Interfaces;
 using GameHub.Domain.Entities;
+using GameHub.Domain.Records;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameHub.Api.Controllers
@@ -17,6 +18,12 @@ namespace GameHub.Api.Controllers
             _service = service;
         }
 
+        [HttpGet]
+        public async Task<ActionResult<Game>> GetAllGamesAsync(
+            int id,
+            CancellationToken ct = default
+        ) => Ok(await _service.GetAllGamesAsync(ct));
+
         [HttpGet("{id}")]
         public async Task<ActionResult<Game>> GetGameAsync(int id, CancellationToken ct = default)
         {
@@ -30,9 +37,11 @@ namespace GameHub.Api.Controllers
             return Ok(game);
         }
 
-        [HttpGet]
-        public async Task<ActionResult<ICollection<Game>>> GetGamesAsync(
+        [HttpGet("Pagination")]
+        public async Task<ActionResult<PagedResult<Game>>> GetGamesPageAsync(
+            [FromQuery] int page,
+            [FromQuery] int pageSize = 20,
             CancellationToken ct = default
-        ) => Ok(await _service.GetGamesAsync(ct));
+        ) => Ok(await _service.GetGamesPageAsync(page, pageSize, ct));
     }
 }
