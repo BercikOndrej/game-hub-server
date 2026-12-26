@@ -4,6 +4,7 @@ using GameHub.Domain.Entities;
 using GameHub.Importer.Dtos;
 using GameHub.Infrastructure.Configuration;
 using GameHub.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -34,6 +35,8 @@ builder.Services.AddInfrastructure(configuration);
 using var host = builder.Build();
 using var scope = host.Services.CreateScope();
 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+await db.Database.MigrateAsync();
 
 // Main
 if (db.Games.Any())
@@ -162,9 +165,9 @@ async Task<List<T>> GetItems<T>(string url)
         catch (Exception ex)
         {
             Console.WriteLine(
-                $"Chyba při získávání dat requestu: url: {paramUrl}, page: {page}. Message {ex.Message}"
+                $"Chyba při získávání dat requestu: url: {url}, page: {page}. Message {ex.Message}"
             );
-            break;
+            throw;
         }
     }
 

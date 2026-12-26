@@ -1,5 +1,6 @@
 using GameHub.Infrastructure.Configuration;
 
+const string ClientCorsPolicy = "GameHubClient";
 var builder = WebApplication.CreateBuilder(args);
 
 // DI
@@ -10,8 +11,19 @@ builder.Services.AddControllers();
 // Swagger
 builder.Services.AddSwaggerGen();
 
-var app = builder.Build();
+// CORS
+string[] allowedOrigins =
+    builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
+builder.Services.AddCors(options =>
+    options.AddPolicy(
+        ClientCorsPolicy,
+        policy => policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()
+    )
+);
+
+var app = builder.Build();
+app.UseCors(ClientCorsPolicy);
 app.MapControllers();
 
 if (app.Environment.IsDevelopment())
