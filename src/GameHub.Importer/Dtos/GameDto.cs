@@ -7,7 +7,7 @@ public record GameDto(
     string Slug,
     string Name,
     DateOnly Released,
-    string BackgroundImage,
+    string? BackgroundImage,
     float Rating,
     List<PlatformEntry> Platforms,
     List<Genre> Genres

@@ -106,6 +106,7 @@ var games = gameDtos
             Id = g.Id,
             Name = g.Name,
             Slug = g.Slug,
+            BackgroundImage = g.BackgroundImage,
             Genres = genres,
             Platforms = platforms,
         };
