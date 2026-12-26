@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace GameHub.Api.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class PlatformsController : ControllerBase
     {
         private readonly ILogger<PlatformsController> _logger;

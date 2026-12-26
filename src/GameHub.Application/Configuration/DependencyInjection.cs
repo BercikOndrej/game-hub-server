@@ -8,6 +8,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IPlatformService, PlatformService>();
         services.AddScoped<IGameService, GameService>();
+        services.AddScoped<IGenreService, GenreService>();
         return services;
     }
 }
