@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
 using GameHub.Domain.Entities;
@@ -106,7 +107,9 @@ var games = gameDtos
             Id = g.Id,
             Name = g.Name,
             Slug = g.Slug,
+            Released = g.Released.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             BackgroundImage = g.BackgroundImage,
+            Rating = g.Rating,
             Genres = genres,
             Platforms = platforms,
         };

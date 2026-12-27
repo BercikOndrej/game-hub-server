@@ -25,11 +25,14 @@ public class GameService : IGameService
     ) => await _repo.GetAllGamesInTransactionAsync(ct);
 
     public async Task<PagedResult<Game>> GetGamesPageAsync(
+        List<int> platformIds,
+        int? genreId,
+        string? search,
         int page,
         int pageSize,
-        CancellationToken ct = default
+        CancellationToken ct
     )
     {
-        return await _repo.GetGamesPageAsync(page, pageSize, ct);
+        return await _repo.GetGamesPageAsync(platformIds, genreId, search, page, pageSize, ct);
     }
 }

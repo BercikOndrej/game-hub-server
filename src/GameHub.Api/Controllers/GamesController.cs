@@ -43,9 +43,12 @@ namespace GameHub.Api.Controllers
 
         [HttpGet("Pagination")]
         public async Task<ActionResult<PagedResult<Game>>> GetGamesPageAsync(
+            [FromQuery] List<int> platformIds,
+            [FromQuery] int? genreId,
+            [FromQuery] string? search,
             [FromQuery] int page,
             [FromQuery] int pageSize = 20,
             CancellationToken ct = default
-        ) => Ok(await _service.GetGamesPageAsync(page, pageSize, ct));
+        ) => Ok(await _service.GetGamesPageAsync(platformIds, genreId, search, page, pageSize, ct));
     }
 }

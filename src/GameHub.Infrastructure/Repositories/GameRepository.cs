@@ -26,7 +26,11 @@ public class GameRepository : IGameRepository
             .FirstOrDefaultAsync(g => g.Id == id, ct);
 
     public async Task<ICollection<Game>> GetAllGamesAsync(CancellationToken ct) =>
-        await _db.Games.ToListAsync(ct);
+        await _db
+            .Games.AsNoTracking()
+            .Include(g => g.Platforms)
+            .Include(g => g.Genres)
+            .ToListAsync(ct);
 
     public async Task<ICollection<Game>> GetAllGamesInTransactionAsync(CancellationToken ct)
     {
@@ -65,14 +69,38 @@ public class GameRepository : IGameRepository
     }
 
     public async Task<PagedResult<Game>> GetGamesPageAsync(
+        List<int> platformIds,
+        int? genreId,
+        string? search,
         int page,
         int pageSize,
         CancellationToken ct
     )
     {
-        return await _db
+        IQueryable<Game> query = _db
             .Games.AsNoTracking()
-            .OrderBy(i => i.Id)
+            .Include(g => g.Platforms)
+            .Include(g => g.Genres)
+            .Where(g => platformIds.Count == 0 || g.Platforms.Any(p => platformIds.Contains(p.Id)))
+            .Where(g => genreId == null || g.Genres.Any(genre => genre.Id == genreId));
+
+        string[] words = (search ?? "").Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+        );
+
+        foreach (string word in words)
+        {
+            string pattern = $"%{word}%";
+            query = query.Where(g =>
+                EF.Functions.ILike(g.Name, pattern, "\\")
+                || EF.Functions.ILike(g.Slug, pattern, "\\")
+            );
+        }
+
+        return await query
+            .OrderByDescending(g => g.Released)
+            .ThenBy(g => g.Id)
             .ToPagedResultAsync(page, pageSize, ct);
     }
 }

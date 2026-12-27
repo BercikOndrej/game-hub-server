@@ -10,5 +10,12 @@ public interface IGameRepository
     public Task<ICollection<Game>> GetAllGamesAsync(CancellationToken ct);
     public Task<ICollection<Game>> GetAllGamesInTransactionAsync(CancellationToken ct);
 
-    public Task<PagedResult<Game>> GetGamesPageAsync(int page, int pageSize, CancellationToken ct);
+    public Task<PagedResult<Game>> GetGamesPageAsync(
+        List<int> platformIds,
+        int? genreId,
+        string? search,
+        int page,
+        int pageSize,
+        CancellationToken ct
+    );
 }
