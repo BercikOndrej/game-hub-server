@@ -1,8 +1,7 @@
 using System.Globalization;
-using System.Net.Http.Json;
-using System.Text.Json;
 using GameHub.Domain.Entities;
 using GameHub.Importer.Dtos;
+using GameHub.Importer.Helpers;
 using GameHub.Infrastructure.Configuration;
 using GameHub.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -16,17 +15,12 @@ const string PARENT_PLATFORMS_URL = "platforms/lists/parents";
 const int TARGET_GAMES_COUNT = 1_000;
 const int PAGE_SIZE = 40;
 
-JsonSerializerOptions jsonOptions = new()
-{
-    PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-};
-
 HttpClient client = new() { BaseAddress = new Uri(BASE_URL) };
 
 var builder = Host.CreateApplicationBuilder(args);
 var configuration = builder.Configuration;
 
-string? apiKey =
+string apiKey =
     configuration["ApiKeys:Rawg"]
     ?? throw new InvalidOperationException("Secret for 'ApiKeys:Rawg' is not set.");
 
@@ -47,9 +41,27 @@ if (db.Games.Any())
 
 Console.WriteLine("Importing data from RAWG public api...");
 
-var parentPlatformDtos = await GetItems<ParentPlatformDto>(PARENT_PLATFORMS_URL);
-var genres = await GetItems<Genre>(GENRES_URL);
-var gameDtos = await GetItems<GameDto>(GAMES_URL);
+var parentPlatformDtos = await ImportHelper.GetItemsAsync<ParentPlatformDto>(
+    client,
+    PARENT_PLATFORMS_URL,
+    apiKey,
+    TARGET_GAMES_COUNT,
+    PAGE_SIZE
+);
+var genres = await ImportHelper.GetItemsAsync<Genre>(
+    client,
+    GENRES_URL,
+    apiKey,
+    TARGET_GAMES_COUNT,
+    PAGE_SIZE
+);
+var gameDtos = await ImportHelper.GetItemsAsync<GameDto>(
+    client,
+    GAMES_URL,
+    apiKey,
+    TARGET_GAMES_COUNT,
+    PAGE_SIZE
+);
 
 var platformDictionary = new Dictionary<int, Platform>();
 var genresDictionary = new Dictionary<int, GameHub.Domain.Entities.Genre>();
@@ -80,7 +92,10 @@ var games = gameDtos
         var platforms = g
             .Platforms.Select(p =>
             {
-                ParentPlatformDto? parent = FindParentPlatform(parentPlatformDtos, p.Platform);
+                ParentPlatformDto? parent = ImportHelper.FindParentPlatform(
+                    parentPlatformDtos,
+                    p.Platform
+                );
                 if (parent is null)
                 {
                     return null;
@@ -139,57 +154,3 @@ await db.SaveChangesAsync();
 Console.WriteLine("Import is done");
 
 return 0;
-
-// Functions
-async Task<List<T>> GetItems<T>(string url)
-    where T : class
-{
-    List<T> items = [];
-    int page = 1;
-
-    while (items.Count() < TARGET_GAMES_COUNT)
-    {
-        string paramUrl = url + $"?key={apiKey}&page_size={PAGE_SIZE}&page={page}";
-        try
-        {
-            var response = await client.GetFromJsonAsync<ApiResponse<T>>(paramUrl, jsonOptions);
-            if (response is null)
-            {
-                break;
-            }
-
-            items.AddRange(response.Results);
-
-            if (response.Next is null)
-            {
-                break;
-            }
-            page++;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(
-                $"Chyba při získávání dat requestu: url: {url}, page: {page}. Message {ex.Message}"
-            );
-            throw;
-        }
-    }
-
-    return items;
-}
-
-ParentPlatformDto? FindParentPlatform(
-    ICollection<ParentPlatformDto> parentPlatforms,
-    PlatformDto platform
-)
-{
-    foreach (var parent in parentPlatformDtos)
-    {
-        if (parent.Platforms.Contains(platform))
-        {
-            return parent;
-        }
-    }
-
-    return null;
-}

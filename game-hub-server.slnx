@@ -6,4 +6,8 @@
     <Project Path="src/GameHub.Importer/GameHub.Importer.csproj" />
     <Project Path="src/GameHub.Infrastructure/GameHub.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GameHub.IntegrationTests/GameHub.IntegrationTests.csproj" />
+    <Project Path="tests/GameHub.UnitTests/GameHub.UnitTests.csproj" />
+  </Folder>
 </Solution>
